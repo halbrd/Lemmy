@@ -11,7 +11,7 @@ emoji = "*"
 requests = "*"
 "discord.py" = {extras = ["voice"], version = "*"}
 Wand = "*"
-yt-dlp = "*"
+yt-dlp = {extras = ["default", "curl-cffi"], version = "*"}
 
 [requires]
 python_version = "3.12"
