@@ -20,7 +20,7 @@ class Info(Module):
         embed = discord.Embed()
 
         # name, icon
-        embed.set_author(name=server.name, icon_url=server.splash_url)
+        embed.set_author(name=server.name, icon_url=server.icon.url if server.icon else None)
         # member count and server size
         embed.add_field(name=f'{server.member_count} members', value='Large-sized server' if server.large else 'Standard-sized server', inline=True)
         # roles
@@ -33,8 +33,6 @@ class Info(Module):
         # emojis
         embed.add_field(name=f'{len(server.emojis)} emojis',
           value=f'{len(list(filter(lambda emoji: not emoji.animated, server.emojis)))} static, {len(list(filter(lambda emoji: emoji.animated, server.emojis)))} animated', inline=True)
-        # region
-        embed.add_field(name='Voice region', value=server.region, inline=True)
         # afk voice channel
         if server.afk_channel:
             embed.add_field(name='AFK voice channel', value=f'{server.afk_channel.name} ({server.afk_timeout // 60} mins)', inline=True)
@@ -50,14 +48,15 @@ class Info(Module):
         embed.add_field(name=f'Current owner', value=f'@{server.owner.nick or server.owner.name}', inline=True)
         # splash
         if server.splash:
-            embed.add_field(name=f'Splash', value=server.splash, inline=True)
+            embed.add_field(name=f'Splash', value=server.splash.url, inline=True)
         # special features
         if server.features:
             embed.add_field(name='Special Features', value=server.features, inline=True)
         # server icon
-        embed.set_image(url=server.icon_url)
+        if server.icon:
+            embed.set_image(url=server.icon.url)
         # creator
-        embed.set_footer(text=f'Created by @{server.owner.nick or server.owner.name}', icon_url=server.owner.avatar.url)
+        embed.set_footer(text=f'Created by @{server.owner.nick or server.owner.name}', icon_url=server.owner.display_avatar.url)
         # created at
         embed.timestamp = server.created_at
 
