@@ -101,7 +101,7 @@ class Info(Module):
         embed = discord.Embed()
 
         # username, discriminator, nickname, default avatar
-        embed.set_author(name=f'{user.name}#{user.discriminator}' + (f' ({user.nick})' if user.nick else '') + (' [🤖]' if user.bot else ''), icon_url=user.default_avatar.url)
+        embed.set_author(name=user.name + (f'#{user.discriminator}' if user.discriminator != '0' else '') + (f' ({user.nick})' if user.nick else '') + (' [🤖]' if user.bot else ''), icon_url=user.default_avatar.url)
         # online status
         status_colors = {
             'online': discord.Color.green(),
@@ -136,7 +136,7 @@ class Info(Module):
             embed.add_field(name=f'Currently {state}', value=user.voice.channel.name, inline=True)
 
         # avatar
-        embed.set_image(url=user.avatar.url)
+        embed.set_image(url=(user.avatar or user.default_avatar).url)
         # joined Discord at
         embed.set_footer(text=f'Joined Discord:')
         embed.timestamp = user.created_at
@@ -197,10 +197,10 @@ class Info(Module):
             messages_in_last_day = 0
             hourglass_added = False
 
-            async for _message in channel.history(limit=None, after=datetime.datetime.now() - datetime.timedelta(days=28)):
+            async for _message in channel.history(limit=None, after=datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=28)):
                 messages_in_last_month += 1
 
-                if _message.created_at > datetime.datetime.now() - datetime.timedelta(days=1):
+                if _message.created_at > datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=1):
                     messages_in_last_day += 1
 
                 if messages_in_last_month > 100 and not hourglass_added:
